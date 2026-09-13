@@ -3,6 +3,7 @@
 import { useFormStatus } from "react-dom";
 import { deleteContactIncome } from "@/lib/actions";
 import clsx from "clsx";
+import { useRouter } from "next/navigation";
 
 export const SubmitButton = ({
   label,
@@ -48,5 +49,17 @@ export const DeleteButton = ({ id }: { id: number }) => {
         {pending ? "..." : "X"}
       </button>
     </form>
+  );
+};
+
+export const EditButton = ({ id }: { id: number }) => {
+  const router = useRouter();
+  const editContact = (id: number) => {
+    router.push(`/contacts/${id}`);
+  };
+  return (
+    <button className="px-3 py-1 text-white bg-blue-500 hover:bg-blue-600 rounded-md text-xs transition-all duration-300" onClick={() => editContact(id)}>
+      Edit
+    </button>
   );
 };

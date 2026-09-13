@@ -2,7 +2,7 @@ import { getContactIncomes } from "@/lib/data";
 import { formatDate } from "@/lib/utils";
 import { Suspense } from "react";
 import MonthlyStats from "@/components/monthly-stats";
-import { DeleteButton } from "@/components/buttons";
+import { DeleteButton, EditButton } from "@/components/buttons";
 
 const ContactTable = async ({
   query,
@@ -49,7 +49,10 @@ const ContactTable = async ({
               {formatDate(contact.dateCreated)}
             </td>
             <td className="px-1 py-4 lg:px-6 text-center">
-              <DeleteButton id={contact.id} />
+              <div className="flex items-center justify-center gap-1">
+                <EditButton id={contact.id} />
+                <DeleteButton id={contact.id} />
+              </div>
             </td>
           </tr>
         ))}

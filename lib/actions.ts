@@ -1,5 +1,6 @@
 "use server";
 import { prisma } from "@/lib/prisma";
+import { fromDateTimeLocalVN } from "@/lib/utils";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -26,6 +27,35 @@ export const saveContactIncome = async (prevSate: any, formData: FormData) => {
   } catch (error) {
     return { message: "Failed to create contact" };
   }
+  revalidatePath("/contacts");
+  revalidateTag("contacts");
+  redirect("/contacts");
+};
+
+export const updateContactIncome = async (
+  prevState: { message?: string } | null,
+  formData: FormData
+) => {
+  const id = Number(formData.get("id"));
+  const note = (formData.get("note") as string) || "";
+  const dateCreated = formData.get("dateCreated") as string;
+
+  if (!id || !dateCreated) {
+    return { message: "Dữ liệu không hợp lệ" };
+  }
+
+  try {
+    await prisma.contactIncome.update({
+      where: { id },
+      data: {
+        note,
+        dateCreated: fromDateTimeLocalVN(dateCreated),
+      },
+    });
+  } catch (error) {
+    return { message: "Không thể cập nhật bill" };
+  }
+
   revalidatePath("/contacts");
   revalidateTag("contacts");
   redirect("/contacts");

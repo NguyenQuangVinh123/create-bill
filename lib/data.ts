@@ -3,6 +3,22 @@ import { getVietnamYMD, vietnamDayRange } from "@/lib/vn-date";
 import { unstable_cache } from "next/cache";
 
 
+export const getContactIncomeById = async (id: number) => {
+  try {
+    return await prisma.contactIncome.findUnique({
+      where: { id },
+      include: {
+        customer: {
+          select: { name: true },
+        },
+      },
+    });
+  } catch (error) {
+    console.error("Error fetching contact:", error);
+    throw new Error("Failed to fetch contact");
+  }
+};
+
 export const getContactIncomes = async (query: string, date?: string) => {
   try {
     let startOfDay: Date;
