@@ -4,17 +4,54 @@ import { fromDateTimeLocalVN } from "@/lib/utils";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
+async function resolveCustomerId(raw: FormDataEntryValue | null): Promise<number | null> {
+  if (raw == null || String(raw).trim() === "") {
+    return null;
+  }
+
+  const text = String(raw).trim();
+  const asNumber = Number(text);
+
+  if (Number.isInteger(asNumber) && asNumber > 0) {
+    const byId = await prisma.customer.findUnique({ where: { id: asNumber } });
+    if (byId) return byId.id;
+  }
+
+  const byName = await prisma.customer.findFirst({
+    where: { name: { equals: text, mode: "insensitive" } },
+  });
+  if (byName) return byName.id;
+
+  try {
+    const created = await prisma.customer.create({ data: { name: text } });
+    return created.id;
+  } catch (error) {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      const again = await prisma.customer.findFirst({
+        where: { name: { equals: text, mode: "insensitive" } },
+      });
+      return again?.id ?? null;
+    }
+    throw error;
+  }
+}
+
 export const saveContactIncome = async (prevSate: any, formData: FormData) => {
-  const getListCustomer = await prisma.customer.findMany()
-  const listNameCustomer = getListCustomer.map(i => i.id)
-  let customerId = Number(formData.get("customerId"))
-  if(!listNameCustomer.includes(customerId)) {
-    const res = await prisma.customer.create({
-      data: {
-        name: formData.get("customerId") as string
-      }
-    })
-    customerId = res.id
+  let customerId: number | null;
+  try {
+    customerId = await resolveCustomerId(formData.get("customerId"));
+  } catch (error) {
+    console.error("Failed to resolve customer:", error);
+    return { message: "Failed to create contact" };
+  }
+
+  if (customerId == null) {
+    return { message: "Vui lòng chọn hoặc nhập tên khách hàng" };
   }
 
   try {

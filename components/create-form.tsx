@@ -32,7 +32,7 @@ const CreateForm = ({ customers }: { customers: any }) => {
   }, [state]);
 
   const handleSelectChange = (e: any) => {
-    const value = e ? e.value : "";
+    const value = e ? String(e.value) : "";
     setForm((prevForm) => ({
       ...prevForm,
       customerId: value,
@@ -59,6 +59,7 @@ const CreateForm = ({ customers }: { customers: any }) => {
 
   return (
     <form ref={formRef} action={formAction} onSubmit={handleSubmit} className="w-full flex flex-col gap-1">
+      <input type="hidden" name="customerId" value={form.customerId} />
       <div>
         <label
           htmlFor="customerId"
@@ -69,8 +70,14 @@ const CreateForm = ({ customers }: { customers: any }) => {
         <CreatableSelect
           onChange={handleSelectChange}
           options={mappingCustomer}
-          name="customerId"
-          value={form.customerId ? mappingCustomer.find((c: any) => c.value === Number(form.customerId)) : null}
+          inputId="customerId"
+          value={
+            form.customerId
+              ? mappingCustomer.find(
+                  (c: any) => String(c.value) === form.customerId
+                ) ?? { value: form.customerId, label: form.customerId }
+              : null
+          }
           className="mt-1 text-sm border rounded-md w-full focus:ring-blue-500 focus:border-blue-500"
         />
       </div>
